@@ -1,4 +1,5 @@
 import uuid
+import re
 from typing import Any
 
 from sqlalchemy import func, or_, select
@@ -170,12 +171,18 @@ class MemoryRepository(UserScopedRepository[Memory]):
     async def keyword_search(
         self, *, user_id: uuid.UUID, query: str, limit: int = 10
     ) -> list[Memory]:
-        pattern = f"%{query.strip()}%"
+        stopwords = {"the", "and", "for", "are", "was", "were", "what", "where", "when", "which", "about", "with", "that", "this", "have", "know", "tell", "please", "your", "from"}
+        terms = [term for term in dict.fromkeys(re.findall(r"[\w-]{3,}", query.lower())) if term not in stopwords][:8]
+        if not terms:
+            return []
         stmt = (
             self._scoped_select(user_id)
             .where(
                 Memory.status == "active",
-                or_(Memory.title.ilike(pattern), Memory.content.ilike(pattern)),
+                or_(*(condition for term in terms for condition in (
+                    Memory.title.ilike(f"%{term}%"),
+                    Memory.content.ilike(f"%{term}%"),
+                ))),
             )
             .order_by(Memory.updated_at.desc())
             .limit(limit)

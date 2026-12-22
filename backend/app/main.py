@@ -4,7 +4,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.agent.factory import build_embedding_provider
+from app.agent.factory import build_ai_provider, build_embedding_provider
 from app.api.v1.endpoints.health import router as health_router
 from app.api.v1.router import api_v1_router
 from app.core.config import Settings, get_settings
@@ -30,6 +30,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         arq_pool = await create_arq_pool(resolved_settings)
         auth_provider = build_auth_provider(resolved_settings)
         embedding_provider = build_embedding_provider(resolved_settings)
+        ai_provider = build_ai_provider(resolved_settings)
 
         app.state.settings = resolved_settings
         app.state.db_engine = db_engine
@@ -38,6 +39,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         app.state.arq_pool = arq_pool
         app.state.auth_provider = auth_provider
         app.state.embedding_provider = embedding_provider
+        app.state.ai_provider = ai_provider
 
         logger.info(
             "LIFE OS backend initialized",

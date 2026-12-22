@@ -48,11 +48,20 @@ Verify health:
 
 ```bash
 cd apps/web
+cp .env.local.example .env.local
 npm install
 npm run dev
 ```
 
 Open `http://localhost:3000`.
+
+In Chat, choose **Capture** to save a thought, then **Ask** to query saved memories. The backend provides:
+
+- `POST /api/v1/chat/sessions` to create a session.
+- `GET /api/v1/chat/sessions` and `GET /api/v1/chat/sessions/{session_id}` for user-scoped history.
+- `POST /api/v1/chat/sessions/{session_id}/messages` with `{ "content": "..." }` for a grounded answer and source citations.
+
+All chat endpoints require the same bearer token as captures. Local mock responses are marked `[mock-ai]`; set `AI_PROVIDER=openai` and `OPENAI_API_KEY` in a private `.env` for live AI responses. Do not commit `.env`.
 
 ## 6. Running Tests
 

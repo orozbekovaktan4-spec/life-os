@@ -66,9 +66,16 @@ describe("AppShell", () => {
 });
 
 describe("ChatWorkspace", () => {
-  it("submits a message and renders assistant reply", async () => {
-    const onSendMessage = vi.fn().mockResolvedValue("Acknowledged.");
-    render(<ChatWorkspace onSendMessage={onSendMessage} />);
+  it("submits a question and renders a sourced answer", async () => {
+    const onAskQuestion = vi.fn().mockResolvedValue({
+      user_message: { id: "u1", content: "Plan my week" },
+      assistant_message: { id: "a1", content: "Review the roadmap [1]." },
+      citations: [{ memory_id: "m1", capture_id: "c1", title: "Roadmap", excerpt: "Review roadmap" }],
+      provider: "mock",
+    });
+    render(<ChatWorkspace loadLatestSession={async () => null}
+      onCreateSession={async () => ({ id: "s1", title: null, status: "active", created_at: "", updated_at: "" })}
+      onAskQuestion={onAskQuestion} />);
 
     const input = screen.getByLabelText("Message input");
     fireEvent.change(input, { target: { value: "Plan my week" } });
@@ -76,16 +83,19 @@ describe("ChatWorkspace", () => {
 
     expect(screen.getByText("Plan my week")).toBeInTheDocument();
     await waitFor(() => {
-      expect(screen.getByText("Acknowledged.")).toBeInTheDocument();
+      expect(screen.getByText("Review the roadmap [1].")).toBeInTheDocument();
     });
-    expect(onSendMessage).toHaveBeenCalledWith("Plan my week");
+    expect(onAskQuestion).toHaveBeenCalledWith("s1", "Plan my week");
+    expect(screen.getByText(/Roadmap · Review roadmap/)).toBeInTheDocument();
   });
 
   it("shows error banner when sending fails", async () => {
-    const onSendMessage = vi
+    const onAskQuestion = vi
       .fn()
       .mockRejectedValue(new Error("Backend unavailable"));
-    render(<ChatWorkspace onSendMessage={onSendMessage} />);
+    render(<ChatWorkspace loadLatestSession={async () => null}
+      onCreateSession={async () => ({ id: "s1", title: null, status: "active", created_at: "", updated_at: "" })}
+      onAskQuestion={onAskQuestion} />);
 
     const input = screen.getByLabelText("Message input");
     fireEvent.change(input, { target: { value: "Hello" } });

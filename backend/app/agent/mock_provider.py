@@ -60,8 +60,16 @@ class DeterministicMockAIProvider:
             (m["content"] for m in reversed(request.messages) if m.get("role") == "user"),
             "",
         )
+        first_source = re.search(
+            r"(?m)^\[1\] ([^\n]+)", request.system_prompt or ""
+        )
+        content = (
+            f"[mock-ai] Based on saved memory [1]: {first_source.group(1)[:500]}"
+            if first_source
+            else f"[mock-ai] Received: {last_user[:120]}"
+        )
         return ChatCompletionResponse(
-            content=f"[mock-ai] Received: {last_user[:120]}",
+            content=content,
             model=self.model_id,
             provider="mock",
         )

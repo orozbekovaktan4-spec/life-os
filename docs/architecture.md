@@ -35,3 +35,11 @@ FastAPI Modular Monolith (/api/v1)
 - **Suggestions-only AI**: AI outputs propose `Suggestion` records requiring explicit user approval before any state-changing execution.
 - **Original content preservation**: Raw user captures are stored immutably in `captures.raw_content` and linked to derived `memories` via `memory_sources`.
 - **Production guardrails**: `Settings` rejects `DEV_AUTH_ENABLED=true` or missing `SUPABASE_JWT_SECRET` when `ENVIRONMENT=production`.
+
+## 4. Conversational retrieval
+
+- A chat session and its messages are scoped to the authenticated user. Chat routes never accept a user ID from the request.
+- Each question searches active memories using semantic and keyword retrieval. The answer prompt receives a bounded set of memory excerpts with original capture provenance. The API returns source IDs separately from the generated answer.
+- Without a relevant sourced memory, the server returns a fixed insufficient-evidence response and does not call the AI provider.
+- Retrieved text is treated as untrusted context in the prompt. This reduces prompt-injection risk but does not guarantee that a cloud model will never generate an unsupported claim.
+- The development mock is visibly labeled `mock` in the response and UI. It is not a real cloud AI test.

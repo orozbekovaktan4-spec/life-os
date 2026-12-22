@@ -68,10 +68,13 @@ describe("Phase 2 Capture & Inbox & Brain", () => {
 
     render(
       <ChatWorkspace
+        loadLatestSession={async () => null}
         onCreateCapture={onCreateCapture}
         onPollCapture={onPollCapture}
       />
     );
+
+    fireEvent.click(screen.getByRole("button", { name: "Capture" }));
 
     fireEvent.change(screen.getByLabelText("Message input"), {
       target: { value: "Review pgvector tuning" },

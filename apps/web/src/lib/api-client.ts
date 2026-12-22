@@ -109,6 +109,42 @@ export interface MemorySearchResponse {
   results: MemorySearchHit[];
 }
 
+export interface ChatSessionItem {
+  id: string;
+  title: string | null;
+  status: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ChatMessageRecord {
+  id: string;
+  session_id: string;
+  role: "user" | "assistant";
+  content: string;
+  metadata_json: Record<string, unknown>;
+  created_at: string;
+}
+
+export interface ChatCitation {
+  memory_id: string;
+  capture_id: string;
+  title: string;
+  excerpt: string | null;
+}
+
+export interface ChatAnswerResponse {
+  user_message: ChatMessageRecord;
+  assistant_message: ChatMessageRecord;
+  citations: ChatCitation[];
+  provider: string;
+  model: string;
+}
+
+export interface ChatSessionDetail extends ChatSessionItem {
+  messages: ChatMessageRecord[];
+}
+
 export interface ApiErrorPayload {
   error?: {
     code?: string;
@@ -232,6 +268,25 @@ export class LifeOSApiClient {
     return this.request<MemorySearchResponse>(
       `/api/v1/memories/search?${params.toString()}`
     );
+  }
+
+  async createChatSession(): Promise<ChatSessionItem> {
+    return this.request<ChatSessionItem>("/api/v1/chat/sessions", { method: "POST" });
+  }
+
+  async listChatSessions(): Promise<{ items: ChatSessionItem[] }> {
+    return this.request<{ items: ChatSessionItem[] }>("/api/v1/chat/sessions?limit=1");
+  }
+
+  async getChatSession(sessionId: string): Promise<ChatSessionDetail> {
+    return this.request<ChatSessionDetail>(`/api/v1/chat/sessions/${sessionId}`);
+  }
+
+  async askQuestion(sessionId: string, content: string): Promise<ChatAnswerResponse> {
+    return this.request<ChatAnswerResponse>(`/api/v1/chat/sessions/${sessionId}/messages`, {
+      method: "POST",
+      body: JSON.stringify({ content }),
+    });
   }
 }
 

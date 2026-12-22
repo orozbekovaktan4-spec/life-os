@@ -8,7 +8,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from redis.asyncio import Redis
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
-from app.agent.base import EmbeddingProvider
+from app.agent.base import AIProvider, EmbeddingProvider
 from app.core.config import Settings
 from app.core.errors import AuthenticationError
 from app.database.session import get_db_session
@@ -16,10 +16,12 @@ from app.integrations.arq import enqueue_capture_processing
 from app.integrations.auth import AuthProvider
 from app.models.user import User
 from app.repositories.capture_repository import CaptureRepository
+from app.repositories.chat_repository import ChatRepository
 from app.repositories.memory_repository import MemoryRepository
 from app.repositories.user_repository import UserRepository
 from app.services.auth_service import AuthService
 from app.services.capture_service import CaptureService
+from app.services.chat_service import ChatService
 from app.services.health_service import HealthService
 from app.services.memory_service import MemoryEngineService
 
@@ -48,6 +50,10 @@ def get_auth_provider(request: Request) -> AuthProvider:
 
 def get_embedding_provider(request: Request) -> EmbeddingProvider:
     return request.app.state.embedding_provider
+
+
+def get_ai_provider(request: Request) -> AIProvider:
+    return request.app.state.ai_provider
 
 
 async def get_db(request: Request) -> AsyncGenerator[AsyncSession, None]:
@@ -101,6 +107,18 @@ def get_memory_service(
     return MemoryEngineService(
         memory_repository=MemoryRepository(db),
         embedding_provider=embedding_provider,
+    )
+
+
+def get_chat_service(
+    db: Annotated[AsyncSession, Depends(get_db)],
+    memory_service: Annotated[MemoryEngineService, Depends(get_memory_service)],
+    ai_provider: Annotated[AIProvider, Depends(get_ai_provider)],
+) -> ChatService:
+    return ChatService(
+        repository=ChatRepository(db),
+        memory_service=memory_service,
+        ai_provider=ai_provider,
     )
 
 

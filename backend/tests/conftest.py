@@ -4,7 +4,7 @@ import pytest
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.agent.factory import build_embedding_provider
+from app.agent.factory import build_ai_provider, build_embedding_provider
 from app.core.config import Settings
 from app.database.session import create_engine, create_session_factory
 from app.integrations.arq import create_arq_pool
@@ -33,6 +33,7 @@ async def client(test_settings: Settings) -> AsyncGenerator[AsyncClient, None]:
     arq_pool = await create_arq_pool(test_settings)
     auth_provider = build_auth_provider(test_settings)
     embedding_provider = build_embedding_provider(test_settings)
+    ai_provider = build_ai_provider(test_settings)
 
     app.state.settings = test_settings
     app.state.db_engine = db_engine
@@ -41,6 +42,7 @@ async def client(test_settings: Settings) -> AsyncGenerator[AsyncClient, None]:
     app.state.arq_pool = arq_pool
     app.state.auth_provider = auth_provider
     app.state.embedding_provider = embedding_provider
+    app.state.ai_provider = ai_provider
 
     try:
         async with AsyncClient(

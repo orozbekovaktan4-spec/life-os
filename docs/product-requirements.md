@@ -12,10 +12,14 @@ LIFE OS is a cloud-connected, local-first personal AI assistant that reduces cog
 - **Multi-device**: Designed to support Web, iPhone, Mac, and Telegram via idempotent sync (`SyncEvent`).
 - **Privacy & ownership**: Strict per-user data isolation enforced at the authentication and repository layers.
 
-## 3. Phase 1 Foundation Scope (Current Milestone)
+## 3. Implemented milestones
 
 - Monorepo structure (`apps/web`, `backend`, `docs`, `infrastructure`).
 - FastAPI backend with `/health`, `/api/v1/health`, `/api/v1/auth/me`, structured logging, centralized error handling, and Supabase-compatible auth abstraction.
 - PostgreSQL + pgvector schema with 13 tables and reversible Alembic migrations.
 - Redis + ARQ worker configuration for retryable background jobs.
 - Minimalist Next.js web shell with Chat, Brain, Inbox, Tasks, and Settings navigation.
+- Capture ingestion, provenance, embeddings, and memory search (Phase 2).
+- User-scoped chat history and sourced answers over saved memories (Phase 3 conversational retrieval slice).
+
+Suggestions, task execution, device integrations, and live Supabase authentication remain future work. AI never executes external actions from chat.
